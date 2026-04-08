@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Ultimate Soccer Notifier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body{font-family:sans-serif;background:#0f172a;color:#e2e8f0;text-align:center;padding:20px}
+    li{margin:8px 0;padding:10px;border-radius:10px;background:#1e293b}
+    .big{color:#facc15;font-weight:bold}
+  </style>
+</head>
+<body>
+
+<h1>⚽ Soccer Notifier</h1>
+<button onclick="enableNotifications()">🔔 Enable Notifications</button>
+
+<ul id="matches"></ul>
+
+<script>
+const bigTeams = ["Barcelona","Real Madrid","Chelsea","Manchester United","Liverpool"];
+
+// FREE API (no signup)
+async function fetchMatches(){
+  try{
+    const res = await fetch("https://www.scorebat.com/video-api/v3/");
+    const data = await res.json();
+    return data.response;
+  }catch{
+    return [];
+  }
+}
+
+async function loadMatches(){
+  const list = document.getElementById("matches");
+  const matches = await fetchMatches();
+
+  matches.slice(0,15).forEach(m=>{
+    const title = m.title;
+    const comp = m.competition;
+    const date = new Date(m.date).toLocaleString();
+
+    let li = document.createElement("li");
+    let isBig = bigTeams.some(t=>title.includes(t));
+
+    li.textContent = `${comp}: ${title} - ${date}`;
+
+    if(isBig){
+      li.classList.add("big");
+      li.textContent += " 🔥 BIG MATCH";
+    }
+
+    list.appendChild(li);
+
+    scheduleNotification(title, comp, isBig);
+  });
+}
+
+function scheduleNotification(title, comp, isBig){
+  setTimeout(()=>{
+    new Notification(isBig?"🔥 BIG MATCH":"⚽ Match",{
+      body:`${comp}: ${title}`
+    });
+  },5000);
+}
+
+function enableNotifications(){
+  Notification.requestPermission().then(p=>{
+    if(p==="granted") alert("Notifications ON");
+  });
+}
+
+loadMatches();
+</script>
+
+</body>
+</html>
